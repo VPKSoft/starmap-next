@@ -237,7 +237,7 @@ let SolarSystemDiagram = ({
             ctx.fillText(scaleText(r), lx + 3, ly - 3);
         }
 
-        // The direction of the vernal equinox.
+        // The direction of the vernal equinox (γ).
         const equinoxDistance = compressed ? extent * 0.9 : extent * 0.95;
         const [sx, sy] = project([0, 0, 0]);
         const [ex, ey] = project([equinoxDistance, 0, 0]);
@@ -250,7 +250,7 @@ let SolarSystemDiagram = ({
         ctx.stroke();
         ctx.restore();
         ctx.fillStyle = "rgba(170, 195, 255, 0.7)";
-        ctx.fillText("♈", ex + 4, ey + 4);
+        ctx.fillText("γ", ex + 4, ey + 4);
 
         // The orbits: the part south of the ecliptic fainter.
         if (options.orbits) {
@@ -371,8 +371,8 @@ let SolarSystemDiagram = ({
         if (!compressed) {
             const length = scaleBarLengths.find(l => l * pixels >= 70) ?? scaleBarLengths[scaleBarLengths.length - 1];
             const barPx = length * pixels;
-            const bx = 16;
-            const by = height - 16;
+            const bx = width - 16 - barPx;
+            const by = 26;
             ctx.strokeStyle = "rgba(200, 215, 255, 0.8)";
             ctx.lineWidth = 1.5;
             ctx.beginPath();
