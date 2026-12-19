@@ -1,13 +1,14 @@
 import { faLayerGroup, faLocationDot, faMinus, faMoon, faPlus, faRotateLeft } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { IconChartDots3, IconCompass, IconSphere, IconTelescope } from "@tabler/icons-react";
+import { IconChartDots3, IconCompass, IconPlanet, IconSphere, IconTelescope } from "@tabler/icons-react";
 import { Button, Drawer, Popover, Segmented, Tooltip } from "antd";
 import classNames from "classnames";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { styled } from "styled-components";
 import versor from "versor";
-import { getSolarSystem, SkyFrame } from "../Astronomy/Sky.ts";
+import { isOrreryBodyId, type OrreryBodyId } from "../Astronomy/Orrery.ts";
+import { getSolarSystem, SkyFrame, type SolarSystemId } from "../Astronomy/Sky.ts";
 import { LayersPanel } from "../Components/LayersPanel.tsx";
 import { ObjectDetails } from "../Components/ObjectDetails.tsx";
 import { ObjectSearch } from "../Components/ObjectSearch.tsx";
@@ -33,6 +34,7 @@ import {
 } from "../Map/SkyProjection.ts";
 import type { MapTheme } from "../Map/SkyRenderer.ts";
 import { ConstellationPopup } from "../Popups/ConstellationPopup.tsx";
+import { SolarSystemPopup } from "../Popups/SolarSystemPopup.tsx";
 import type { BaseProps } from "../Types/BaseTypes.ts";
 import { formatDateTime } from "../Utilities/Format.ts";
 
@@ -355,6 +357,14 @@ let SkyView = ({ className, darkMode, actions, brand, onLocationClick }: SkyView
         setConstellationsOpen(true);
     };
 
+    const [solarSystemOpen, setSolarSystemOpen] = React.useState(false);
+    const [solarBodyId, setSolarBodyId] = React.useState<OrreryBodyId | null>(null);
+
+    const showSolarSystem = (id: SolarSystemId | null) => {
+        setSolarBodyId(id && isOrreryBodyId(id) ? id : null);
+        setSolarSystemOpen(true);
+    };
+
     const modeIcons: Record<ViewMode, React.ReactNode> = {
         dome: <IconTelescope size={16} aria-hidden />,
         chart: <IconCompass size={16} aria-hidden />,
@@ -444,6 +454,13 @@ let SkyView = ({ className, darkMode, actions, brand, onLocationClick }: SkyView
                             onClick={() => showFigure(null)}
                         />
                     </Tooltip>
+                    <Tooltip title={t("app.solarSystem")}>
+                        <Button
+                            icon={<IconPlanet size={16} aria-hidden />}
+                            aria-label={t("app.solarSystem")}
+                            onClick={() => showSolarSystem(null)}
+                        />
+                    </Tooltip>
                     <Tooltip title={t("app.tonight")}>
                         <Button
                             icon={<FontAwesomeIcon icon={faMoon} />}
@@ -520,6 +537,7 @@ let SkyView = ({ className, darkMode, actions, brand, onLocationClick }: SkyView
                         onClose={() => setSelected(null)}
                         onSelect={pick}
                         onShowFigure={showFigure}
+                        onShowSolarSystem={showSolarSystem}
                     />
                 )}
             </Drawer>
@@ -556,6 +574,17 @@ let SkyView = ({ className, darkMode, actions, brand, onLocationClick }: SkyView
                 onShowOnMap={id => {
                     setConstellationsOpen(false);
                     pick({ type: "constellation", id });
+                }}
+            />
+
+            <SolarSystemPopup
+                visible={solarSystemOpen}
+                bodyId={solarBodyId}
+                time={time}
+                onClose={() => setSolarSystemOpen(false)}
+                onShowOnMap={id => {
+                    setSolarSystemOpen(false);
+                    pick({ type: "solar", id });
                 }}
             />
         </div>

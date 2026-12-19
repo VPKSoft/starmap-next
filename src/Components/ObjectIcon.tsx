@@ -9,9 +9,8 @@ import {
 } from "@tabler/icons-react";
 import classNames from "classnames";
 import { styled } from "styled-components";
-import type { SolarSystemId } from "../Astronomy/Sky.ts";
 import type { ObjectKind } from "../Hooks/UseSkyNames.ts";
-import { getObjectIconUrl } from "../Map/ObjectIcons.ts";
+import { getObjectIconUrl, type IconBodyId } from "../Map/ObjectIcons.ts";
 import { starColor } from "../Map/SkyRenderer.ts";
 import type { BaseProps } from "../Types/BaseTypes.ts";
 
@@ -19,7 +18,7 @@ import type { BaseProps } from "../Types/BaseTypes.ts";
 type ObjectIconProps = {
     kind: ObjectKind;
     /** The solar system object, for its own picture. */
-    solarId?: SolarSystemId;
+    solarId?: IconBodyId;
     /** The B−V color index of a star. */
     bv?: number;
     size?: number;
