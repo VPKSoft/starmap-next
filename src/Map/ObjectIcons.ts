@@ -26,7 +26,10 @@ const rock = (light: string, mid: string, dark: string, path: string, craters: s
         `<path d="${path}" fill="url(#r)"/><g fill="${dark}" opacity="0.55">${craters}</g><path d="${path}" fill="url(#shade)"/>`
     );
 
-const icons: Record<SolarSystemId, string> = {
+/** The bodies with an icon: the solar system objects of the map and the Earth of the solar system view. */
+type IconBodyId = SolarSystemId | "earth";
+
+const icons: Record<IconBodyId, string> = {
     sun: svg(
         `<radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0.45" stop-color="#ffd54a" stop-opacity="0.9"/><stop offset="1" stop-color="#ff9800" stop-opacity="0"/></radialGradient>${ball("s", "#fffbe0", "#ffd23f", "#f08a00")}`,
         `<circle cx="32" cy="32" r="31" fill="url(#glow)"/><g stroke="#ffc107" stroke-width="3" stroke-linecap="round">${Array.from(
@@ -58,6 +61,13 @@ const icons: Record<SolarSystemId, string> = {
         globe(
             "url(#p)",
             `<g fill="none" stroke="#fff3c4" stroke-width="3" opacity="0.65" stroke-linecap="round"><path d="M8 26 C20 20 30 30 44 24 S58 22 60 24"/><path d="M6 36 C18 32 28 40 42 34 S56 34 60 36"/><path d="M10 45 C22 42 34 48 50 44"/></g>`
+        )
+    ),
+    earth: svg(
+        ball("p", "#bfe3ff", "#3d7fd9", "#123a7a"),
+        globe(
+            "url(#p)",
+            `<g fill="#4f9a4a"><path d="M14 20 C20 14 28 16 30 22 C31 28 24 30 22 36 C20 40 14 38 12 32 C11 27 11 23 14 20Z"/><path d="M36 30 C40 26 48 28 50 34 C52 40 46 48 40 48 C36 46 38 40 35 36 C34 34 34 32 36 30Z"/></g><g fill="#ffffff" opacity="0.75"><path d="M10 15 C18 11 30 12 38 15 C30 17 20 17 10 15Z"/><path d="M24 44 C30 41 40 42 48 40 C42 45 32 47 24 44Z"/></g><ellipse cx="32" cy="52" rx="13" ry="3.5" fill="#f4fbff"/>`
         )
     ),
     mars: svg(
@@ -159,18 +169,18 @@ const icons: Record<SolarSystemId, string> = {
 };
 
 /** Gets the SVG of the icon of a solar system object. */
-const getObjectIconSvg = (id: SolarSystemId) => icons[id];
+const getObjectIconSvg = (id: IconBodyId) => icons[id];
 
 /** Gets the icon of a solar system object as a data URL for an `<img>` or a canvas image. */
-const getObjectIconUrl = (id: SolarSystemId) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(icons[id])}`;
+const getObjectIconUrl = (id: IconBodyId) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(icons[id])}`;
 
-const images = new Map<SolarSystemId, HTMLImageElement>();
+const images = new Map<IconBodyId, HTMLImageElement>();
 
 /**
  * Gets the icon of a solar system object as a loaded image for drawing on a canvas; `null` until it has loaded.
  * @param onLoad Called once the image has loaded, to draw the map again.
  */
-const getObjectIconImage = (id: SolarSystemId, onLoad: () => void): HTMLImageElement | null => {
+const getObjectIconImage = (id: IconBodyId, onLoad: () => void): HTMLImageElement | null => {
     let image = images.get(id);
     if (!image) {
         image = new Image();
@@ -181,4 +191,5 @@ const getObjectIconImage = (id: SolarSystemId, onLoad: () => void): HTMLImageEle
     return image.complete && image.naturalWidth > 0 ? image : null;
 };
 
+export type { IconBodyId };
 export { getObjectIconImage, getObjectIconSvg, getObjectIconUrl };

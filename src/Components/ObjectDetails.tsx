@@ -1,11 +1,12 @@
 import { faCrosshairs, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { IconChartDots3 } from "@tabler/icons-react";
+import { IconChartDots3, IconPlanet } from "@tabler/icons-react";
 import { Button, Tag, Tooltip, Typography } from "antd";
 import classNames from "classnames";
 import * as React from "react";
 import { useTranslation } from "react-i18next";
 import { styled } from "styled-components";
+import { isOrreryBodyId } from "../Astronomy/Orrery.ts";
 import {
     getConstellationAt,
     getMoonPhaseAngle,
@@ -13,6 +14,7 @@ import {
     majorBodyIds,
     type ObserverPlace,
     type SkyFrame,
+    type SolarSystemId,
 } from "../Astronomy/Sky.ts";
 import { toCalendarDate, toIsoDate, zonedTimeToInstant } from "../Astronomy/Zoned.ts";
 import { starCatalog } from "../Data/Catalog.ts";
@@ -40,6 +42,8 @@ type ObjectDetailsProps = {
     onSelect: (ref: SkyObjectRef) => void;
     /** Occurs when the user wants to see a constellation in the constellation view. */
     onShowFigure?: (id: string) => void;
+    /** Occurs when the user wants to see a body in the solar system view. */
+    onShowSolarSystem?: (id: SolarSystemId) => void;
 } & BaseProps;
 
 /** The name of a moon phase from the ecliptic longitude difference Moon − Sun (degrees). */
@@ -71,6 +75,7 @@ let ObjectDetails = ({
     onClose,
     onSelect,
     onShowFigure,
+    onShowSolarSystem,
 }: ObjectDetailsProps) => {
     const { t, i18n } = useTranslation();
     const locale = i18n.language;
@@ -270,6 +275,12 @@ let ObjectDetails = ({
                         </Button>
                     ))}
                 </div>
+            )}
+
+            {solarId && isOrreryBodyId(solarId) && onShowSolarSystem && (
+                <Button icon={<IconPlanet size={16} aria-hidden />} onClick={() => onShowSolarSystem(solarId)}>
+                    {t("details.showSolarSystem")}
+                </Button>
             )}
 
             {constellationId && onShowFigure && (
