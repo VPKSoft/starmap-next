@@ -14,6 +14,8 @@ type MapSettings = {
     layers: MapLayers;
     /** Red night vision colors, to keep the eyes dark-adapted at the telescope. */
     nightVision: boolean;
+    /** Makes the map texts larger as the map is zoomed in. */
+    scaleMapTexts: boolean;
 };
 
 type SettingsContextPayload = MapSettings & {
@@ -21,6 +23,7 @@ type SettingsContextPayload = MapSettings & {
     setHourCycle: (value: HourCycle) => void;
     setLayers: (update: Partial<MapLayers>) => void;
     setNightVision: (value: boolean) => void;
+    setScaleMapTexts: (value: boolean) => void;
 };
 
 /** The localStorage keys of the settings (JSON-encoded like the other UI preferences). */
@@ -29,6 +32,7 @@ const settingsStorageKeys = {
     hourCycle: "hourCycle",
     layers: "mapLayers",
     nightVision: "nightVision",
+    scaleMapTexts: "scaleMapTexts",
 } as const;
 
 const readStored = <T,>(key: string, isValid: (value: unknown) => value is T, fallback: T): T => {
@@ -97,6 +101,9 @@ const SettingsProvider = ({ children }: Props) => {
     const [nightVision, setNightVisionState] = React.useState(() =>
         readStored(settingsStorageKeys.nightVision, isBoolean, false)
     );
+    const [scaleMapTexts, setScaleMapTextsState] = React.useState(() =>
+        readStored(settingsStorageKeys.scaleMapTexts, isBoolean, false)
+    );
 
     const setPlace = React.useCallback((value: Place) => {
         setPlaceState(value);
@@ -121,18 +128,36 @@ const SettingsProvider = ({ children }: Props) => {
         writeStored(settingsStorageKeys.nightVision, value);
     }, []);
 
+    const setScaleMapTexts = React.useCallback((value: boolean) => {
+        setScaleMapTextsState(value);
+        writeStored(settingsStorageKeys.scaleMapTexts, value);
+    }, []);
+
     const value = React.useMemo(
         () => ({
             place,
             hourCycle,
             layers,
             nightVision,
+            scaleMapTexts,
             setPlace,
             setHourCycle,
             setLayers,
             setNightVision,
+            setScaleMapTexts,
         }),
-        [place, hourCycle, layers, nightVision, setPlace, setHourCycle, setLayers, setNightVision]
+        [
+            place,
+            hourCycle,
+            layers,
+            nightVision,
+            scaleMapTexts,
+            setPlace,
+            setHourCycle,
+            setLayers,
+            setNightVision,
+            setScaleMapTexts,
+        ]
     );
 
     return <SettingsContext.Provider value={value}>{children}</SettingsContext.Provider>;

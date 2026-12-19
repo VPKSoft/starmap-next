@@ -42,6 +42,8 @@ type SkyMapProps = {
     selected: SkyObjectRef | null;
     onSelect: (ref: SkyObjectRef | null) => void;
     texts: MapTexts;
+    /** Makes the map texts larger as the map is zoomed in. */
+    scaleTextsWithZoom: boolean;
     /** Turns the globe slowly when nothing else moves it. */
     autoRotate: boolean;
     /** The space the controls cover at the top and the bottom. */
@@ -81,6 +83,7 @@ let SkyMap = ({
     selected,
     onSelect,
     texts,
+    scaleTextsWithZoom,
     autoRotate,
     insets,
 }: SkyMapProps) => {
@@ -161,6 +164,7 @@ let SkyMap = ({
             milkyWay,
             selected,
             texts,
+            scaleTextsWithZoom,
             requestDraw,
         });
     }, [
@@ -175,6 +179,7 @@ let SkyMap = ({
         milkyWay,
         selected,
         texts,
+        scaleTextsWithZoom,
         requestDraw,
         redraw,
     ]);

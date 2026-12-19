@@ -356,6 +356,8 @@ const fi: Translation = {
         hour12: "12 tuntia (1.45 ip.)",
         nightVision: "Yönäkö",
         nightVisionHint: "Piirtää kartan himmeän punaisena, jolloin silmät pysyvät pimeään tottuneina.",
+        scaleMapTexts: "Skaalaa kartan tekstit zoomattaessa",
+        scaleMapTextsHint: "Suurentaa kartan nimiä ja muita tekstejä, kun karttaa lähennetään.",
     },
     about: {
         title: "Tietoja - {{appName}}",
