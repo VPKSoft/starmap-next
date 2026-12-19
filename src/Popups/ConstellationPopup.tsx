@@ -63,8 +63,8 @@ const isStoredState = (value: unknown): value is StoredState => {
 
 const setGroups: ConstellationSetGroup[] = ["general", "history", "families"];
 
-/** The Latin name; the catalog names Serpens by its parts (Serpens Caput and Serpens Cauda). */
-const latinName = (id: string) => (id === "Ser" ? "Serpens" : (constellationsById.get(id)?.la ?? id));
+/** The Latin name of a constellation. */
+const latinName = (id: string) => constellationsById.get(id)?.la ?? id;
 
 /**
  * The constellation view: one constellation drawn on its own, picked from a set of constellations (the
