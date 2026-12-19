@@ -88,11 +88,21 @@ const starCatalog: Star[] = (stars as number[][]).map(([hip, ra, dec, mag, bv]) 
 /** The stars by their Hipparcos number. */
 const starsByHip = new Map(starCatalog.map(s => [s.hip, s]));
 
-/** The 88 constellations. */
+/**
+ * The 88 constellations, one entry per label: Serpens has two, its head (Serpens Caput) and tail (Serpens
+ * Cauda), each labeled at its own place.
+ */
 const constellationCatalog = constellations as Constellation[];
 
-/** The constellations by their abbreviation. */
-const constellationsById = new Map(constellationCatalog.map(c => [c.id, c]));
+/**
+ * The constellations by their abbreviation. A constellation in parts is one entry with the Latin name the parts
+ * share, e.g. "Serpens"; its label position is that of the last part.
+ */
+const constellationsById = new Map<string, Constellation>();
+for (const c of constellationCatalog) {
+    const other = constellationsById.get(c.id);
+    constellationsById.set(c.id, other ? { ...c, la: c.la.split(" ")[0] } : c);
+}
 
 /** The figure lines of the constellations. */
 const constellationFigures = constellationLines as unknown as Record<string, SkyPoint[][]>;

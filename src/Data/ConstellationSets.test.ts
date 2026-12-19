@@ -26,6 +26,9 @@ describe("constellation sets", () => {
         expect(new Set(families).size).toBe(88);
         expect(constellationFamily("Ori")).toBe("orion");
         expect(constellationFamily("UMa")).toBe("ursaMajor");
+        // Serpens is in the catalog as its two parts, but is one constellation by its abbreviation.
+        expect(constellationsById.get("Ser")?.la).toBe("Serpens");
+        expect(constellationsById.size).toBe(88);
     });
 
     it("have the sizes of the classic lists", () => {
