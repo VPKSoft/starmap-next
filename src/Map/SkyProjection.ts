@@ -75,6 +75,8 @@ type MapProjection = {
     radius: number;
     /** The scale in pixels per degree near the center, for sizing the symbols. */
     pixelsPerDegree: number;
+    /** The zoom relative to the default view of the mode (1 = the default zoom, 2 = twice as large). */
+    magnification: number;
 };
 
 const radians = Math.PI / 180;
@@ -168,6 +170,7 @@ const makeProjection = (
             center,
             radius: Math.hypot(width, height) / 2,
             pixelsPerDegree: (scale * radians) / 2,
+            magnification: scale / stereographicScale(small, defaultViewState.dome.fov),
         };
     }
 
@@ -191,6 +194,7 @@ const makeProjection = (
             center: shifted,
             radius,
             pixelsPerDegree: (scale * radians) / 2,
+            magnification: zoom / defaultViewState.chart.zoom,
         };
     }
 
@@ -203,6 +207,7 @@ const makeProjection = (
         center,
         radius,
         pixelsPerDegree: radius * radians,
+        magnification: zoom / defaultViewState.globe.zoom,
     };
 };
 

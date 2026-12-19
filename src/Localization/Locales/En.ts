@@ -359,6 +359,8 @@ const en = {
         hour12: "12-hour (1:45 PM)",
         nightVision: "Night vision",
         nightVisionHint: "Draws the map in dim red, which keeps the eyes adapted to the dark at night.",
+        scaleMapTexts: "Scale map texts when zooming",
+        scaleMapTextsHint: "Makes the names and other texts on the map larger as you zoom in.",
     },
     about: {
         title: "About - {{appName}}",

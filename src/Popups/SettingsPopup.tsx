@@ -19,7 +19,7 @@ type SettingsPopupProps = {
 /** The program settings. Changes apply immediately and are remembered in this browser. */
 let SettingsPopup = ({ className, visible, onClose }: SettingsPopupProps) => {
     const { t } = useTranslation();
-    const { hourCycle, setHourCycle, nightVision, setNightVision } = useSettings();
+    const { hourCycle, setHourCycle, nightVision, setNightVision, scaleMapTexts, setScaleMapTexts } = useSettings();
 
     return (
         <Modal //
@@ -52,6 +52,13 @@ let SettingsPopup = ({ className, visible, onClose }: SettingsPopupProps) => {
                 </Form.Item>
                 <Form.Item label={t("settings.nightVision")} extra={t("settings.nightVisionHint")}>
                     <Switch aria-label={t("settings.nightVision")} checked={nightVision} onChange={setNightVision} />
+                </Form.Item>
+                <Form.Item label={t("settings.scaleMapTexts")} extra={t("settings.scaleMapTextsHint")}>
+                    <Switch
+                        aria-label={t("settings.scaleMapTexts")}
+                        checked={scaleMapTexts}
+                        onChange={setScaleMapTexts}
+                    />
                 </Form.Item>
             </Form>
         </Modal>

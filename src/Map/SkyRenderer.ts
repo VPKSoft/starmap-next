@@ -232,6 +232,8 @@ type RenderInput = {
     milkyWay: SkyPoint[][][][] | null;
     selected: SkyObjectRef | null;
     texts: MapTexts;
+    /** Makes the texts larger as the map is zoomed in from the default view. */
+    scaleTextsWithZoom?: boolean;
     /** Called when an icon image has loaded and the map should be drawn again. */
     requestDraw: () => void;
 };
@@ -501,9 +503,25 @@ const drawEarth = (ctx: CanvasRenderingContext2D, x: number, y: number, r: numbe
     }
 };
 
+/** The largest growth of the texts when they scale with the zoom. */
+const maxTextScale = 2;
+
 /** Draws one frame of the map and returns the objects drawn, for picking. */
 const renderSky = (ctx: CanvasRenderingContext2D, input: RenderInput): HitTarget[] => {
-    const { mode, map, frame, width, height, layers, theme, solarSystem, sunAltitude, selected, texts } = input;
+    const {
+        mode,
+        map,
+        frame,
+        width,
+        height,
+        layers,
+        theme,
+        solarSystem,
+        sunAltitude,
+        selected,
+        texts,
+        scaleTextsWithZoom = false,
+    } = input;
     const palette = palettes[theme];
     const { projection, back, center, radius, pixelsPerDegree } = map;
     const hits: HitTarget[] = [];
@@ -520,7 +538,9 @@ const renderSky = (ctx: CanvasRenderingContext2D, input: RenderInput): HitTarget
         6.5,
         layers.magnitudeLimit + Math.max(0, Math.log2(pixelsPerDegree / 5)) * 0.9 - daylight * 4
     );
-    const font = (size: number, weight = 400) => `${weight} ${size}px Inter, system-ui, sans-serif`;
+    // The texts grow more slowly than the map, so the zoomed-in labels stay readable without crowding it.
+    const textScale = scaleTextsWithZoom ? Math.max(1, Math.min(maxTextScale, Math.sqrt(map.magnification))) : 1;
+    const font = (size: number, weight = 400) => `${weight} ${size * textScale}px Inter, system-ui, sans-serif`;
 
     // The background: the sky colored by the Sun's altitude, or the space around the globe.
     ctx.fillStyle = palette.space;

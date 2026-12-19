@@ -86,7 +86,7 @@ const useNarrow = () => {
 let SkyView = ({ className, darkMode, actions, brand, onLocationClick }: SkyViewProps) => {
     const { t, i18n } = useTranslation();
     const { token } = useAntdToken();
-    const { place, hourCycle, layers, nightVision } = useSettings();
+    const { place, hourCycle, layers, nightVision, scaleMapTexts } = useSettings();
     const { mapTexts } = useSkyNames();
     const narrow = useNarrow();
     const containerRef = React.useRef<HTMLDivElement>(null);
@@ -394,6 +394,7 @@ let SkyView = ({ className, darkMode, actions, brand, onLocationClick }: SkyView
                 selected={selected}
                 onSelect={setSelected}
                 texts={mapTexts}
+                scaleTextsWithZoom={scaleMapTexts}
                 autoRotate={autoRotate && view.mode === "globe"}
                 insets={insets}
             />
