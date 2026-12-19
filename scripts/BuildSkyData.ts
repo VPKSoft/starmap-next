@@ -86,10 +86,11 @@ const constellations = read<
 }));
 write("Constellations.json", constellations);
 
-// Constellation figures: line strings per constellation.
+// Constellation figures: line strings per constellation. Serpens comes as two features (Caput and Cauda).
 const lines: Record<string, Point[][]> = {};
 for (const f of read<Collection<unknown, { coordinates: Point[][] }>>("constellations.lines.json").features) {
-    lines[String(f.id)] = f.geometry.coordinates.map(line => line.map(p => point(p)));
+    const id = String(f.id);
+    lines[id] = [...(lines[id] ?? []), ...f.geometry.coordinates.map(line => line.map(p => point(p)))];
 }
 write("ConstellationLines.json", lines);
 
@@ -102,7 +103,8 @@ for (const f of read<Collection<unknown, { type: string; coordinates: Point[][] 
         f.geometry.type === "MultiPolygon"
             ? (f.geometry.coordinates as Point[][][]).flat()
             : (f.geometry.coordinates as Point[][]);
-    bounds[String(f.id)] = rings.map(ring => ring.map(p => point(p, 3)));
+    const id = String(f.id);
+    bounds[id] = [...(bounds[id] ?? []), ...rings.map(ring => ring.map(p => point(p, 3)))];
 }
 write("ConstellationBounds.json", bounds);
 
