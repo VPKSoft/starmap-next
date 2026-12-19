@@ -1,5 +1,6 @@
 import { faCrosshairs, faXmark } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { IconChartDots3 } from "@tabler/icons-react";
 import { Button, Tag, Tooltip, Typography } from "antd";
 import classNames from "classnames";
 import * as React from "react";
@@ -37,6 +38,8 @@ type ObjectDetailsProps = {
     onCenter: () => void;
     onClose: () => void;
     onSelect: (ref: SkyObjectRef) => void;
+    /** Occurs when the user wants to see a constellation in the constellation view. */
+    onShowFigure?: (id: string) => void;
 } & BaseProps;
 
 /** The name of a moon phase from the ecliptic longitude difference Moon − Sun (degrees). */
@@ -67,6 +70,7 @@ let ObjectDetails = ({
     onCenter,
     onClose,
     onSelect,
+    onShowFigure,
 }: ObjectDetailsProps) => {
     const { t, i18n } = useTranslation();
     const locale = i18n.language;
@@ -266,6 +270,12 @@ let ObjectDetails = ({
                         </Button>
                     ))}
                 </div>
+            )}
+
+            {constellationId && onShowFigure && (
+                <Button icon={<IconChartDots3 size={16} aria-hidden />} onClick={() => onShowFigure(constellationId)}>
+                    {t("details.showFigure")}
+                </Button>
             )}
         </div>
     );

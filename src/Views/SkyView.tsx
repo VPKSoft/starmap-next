@@ -1,6 +1,6 @@
 import { faLayerGroup, faLocationDot, faMinus, faMoon, faPlus, faRotateLeft } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { IconCompass, IconSphere, IconTelescope } from "@tabler/icons-react";
+import { IconChartDots3, IconCompass, IconSphere, IconTelescope } from "@tabler/icons-react";
 import { Button, Drawer, Popover, Segmented, Tooltip } from "antd";
 import classNames from "classnames";
 import * as React from "react";
@@ -32,6 +32,7 @@ import {
     wrap360,
 } from "../Map/SkyProjection.ts";
 import type { MapTheme } from "../Map/SkyRenderer.ts";
+import { ConstellationPopup } from "../Popups/ConstellationPopup.tsx";
 import type { BaseProps } from "../Types/BaseTypes.ts";
 import { formatDateTime } from "../Utilities/Format.ts";
 
@@ -346,6 +347,13 @@ let SkyView = ({ className, darkMode, actions, brand, onLocationClick }: SkyView
     const theme: MapTheme = nightVision ? "red" : darkMode ? "dark" : "light";
     const [tonightOpen, setTonightOpen] = React.useState(false);
     const [layersOpen, setLayersOpen] = React.useState(false);
+    const [constellationsOpen, setConstellationsOpen] = React.useState(false);
+    const [figureId, setFigureId] = React.useState<string | null>(null);
+
+    const showFigure = (id: string | null) => {
+        setFigureId(id);
+        setConstellationsOpen(true);
+    };
 
     const modeIcons: Record<ViewMode, React.ReactNode> = {
         dome: <IconTelescope size={16} aria-hidden />,
@@ -429,6 +437,13 @@ let SkyView = ({ className, darkMode, actions, brand, onLocationClick }: SkyView
                             <Button icon={<FontAwesomeIcon icon={faLayerGroup} />} aria-label={t("app.layers")} />
                         </Tooltip>
                     </Popover>
+                    <Tooltip title={t("app.constellations")}>
+                        <Button
+                            icon={<IconChartDots3 size={16} aria-hidden />}
+                            aria-label={t("app.constellations")}
+                            onClick={() => showFigure(null)}
+                        />
+                    </Tooltip>
                     <Tooltip title={t("app.tonight")}>
                         <Button
                             icon={<FontAwesomeIcon icon={faMoon} />}
@@ -504,6 +519,7 @@ let SkyView = ({ className, darkMode, actions, brand, onLocationClick }: SkyView
                         onCenter={() => centerOn(resolved.ref)}
                         onClose={() => setSelected(null)}
                         onSelect={pick}
+                        onShowFigure={showFigure}
                     />
                 )}
             </Drawer>
@@ -531,6 +547,17 @@ let SkyView = ({ className, darkMode, actions, brand, onLocationClick }: SkyView
                     }}
                 />
             </Drawer>
+
+            <ConstellationPopup
+                visible={constellationsOpen}
+                constellationId={figureId}
+                darkMode={darkMode}
+                onClose={() => setConstellationsOpen(false)}
+                onShowOnMap={id => {
+                    setConstellationsOpen(false);
+                    pick({ type: "constellation", id });
+                }}
+            />
         </div>
     );
 };
