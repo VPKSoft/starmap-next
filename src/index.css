@@ -1,0 +1,113 @@
+:root {
+  font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+  overflow: hidden;
+  height: 100vh;
+}
+
+html,
+body {
+  height: 100vh;
+  margin: 0;
+}
+
+.container {
+  margin: 0;
+  height: 100vh;
+  /* Full viewport height */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+}
+
+.logo {
+  height: 6em;
+  padding: 1.5em;
+  will-change: filter;
+  transition: 0.75s;
+}
+
+.row {
+  display: flex;
+  justify-content: center;
+}
+
+h1 {
+  text-align: center;
+}
+/*
+ * Dialogs: the body scrolls inside the dialog, so in a small window the title and the buttons stay visible and the
+ * page behind does not scroll. Antd places a dialog 100px from the top with 24px below it, or centered.
+ */
+.ant-modal .ant-modal-container {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 124px);
+  max-height: calc(100dvh - 124px);
+}
+
+.ant-modal-centered .ant-modal .ant-modal-container {
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+}
+
+.ant-modal .ant-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/* In a short window, a dialog that is not centered starts near the top to leave more room for its body. */
+@media (max-height: 600px) {
+  .ant-modal-wrap:not(.ant-modal-centered) .ant-modal {
+    top: 16px;
+  }
+
+  .ant-modal .ant-modal-container {
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+  }
+}
+
+/*
+ * Scrollbars in the antd primary colors: a thin thumb in the light primary color (colorPrimaryBorder) that turns
+ * primary blue on hover, without a track. AntdThemeContext sets the two variables from the current theme's tokens.
+ */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: var(--scrollbar-thumb, #91caff);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scrollbar-thumb-hover, #1677ff);
+}
+
+/* Antd tables set scrollbar-color, which turns the rules above off in Chromium; reset it so tables match. */
+body .ant-table-wrapper .ant-table {
+  scrollbar-color: auto;
+}
+
+/* Firefox has no ::-webkit-scrollbar: a thin scrollbar in the same color. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb, #91caff) transparent;
+  }
+
+  body .ant-table-wrapper .ant-table {
+    scrollbar-color: var(--scrollbar-thumb, #91caff) transparent;
+  }
+}

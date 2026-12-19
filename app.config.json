@@ -1,0 +1,14 @@
+{
+    "name": "StarMap Next",
+    "shortName": "StarMap",
+    "description": "An interactive sky map: stars, constellations, planets and deep-sky objects for any place and time, with a rotatable 3D celestial globe.",
+    "themeColor": "#0d1b3d",
+    "backgroundColor": "#060b1c",
+    "copyrightHolder": "VPKSoft",
+    "copyrightYears": "2026",
+    "authorUrl": "https://github.com/VPKSoft",
+    "repositoryUrl": "https://github.com/VPKSoft/starmap-next",
+    "appUrl": "https://vpksoft.github.io/starmap-next/",
+    "icon": "public/app-icon.svg",
+    "iconCredit": null
+}

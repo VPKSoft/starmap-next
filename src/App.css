@@ -1,0 +1,53 @@
+#root {
+	display: flex;
+	flex-direction: column;
+}
+/* The options of the object search live in the antd popup, outside the component. */
+.ObjectSearch-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ObjectSearch-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.ObjectSearch-text span {
+  opacity: 0.65;
+  font-size: 0.85em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The side panels of the sky view float between the top bar and the time controls on a wide screen. */
+@media (min-width: 641px) {
+  .SkyView-side.ant-drawer-right .ant-drawer-content-wrapper,
+  .SkyView-side.ant-drawer-left .ant-drawer-content-wrapper {
+    top: var(--side-top, 0);
+    bottom: var(--side-bottom, 0);
+    height: auto;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .SkyView-side.ant-drawer-right .ant-drawer-content-wrapper {
+    right: 10px;
+  }
+
+  .SkyView-side.ant-drawer-left .ant-drawer-content-wrapper {
+    left: 10px;
+  }
+}
+
+/* Night vision: the panels in dim red like the map. */
+.SkyView-night-root .ant-drawer-content-wrapper,
+body:has(.SkyView-night) .ant-modal,
+body:has(.SkyView-night) .ant-popover,
+body:has(.SkyView-night) .ant-select-dropdown,
+body:has(.SkyView-night) .ant-picker-dropdown {
+  filter: grayscale(1) sepia(1) saturate(5) hue-rotate(-50deg) brightness(0.75);
+}
