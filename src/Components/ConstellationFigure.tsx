@@ -1,5 +1,5 @@
 import classNames from "classnames";
-import { geoDistance, geoPath, geoStereographic } from "d3-geo";
+import { geoDistance, geoPath } from "d3-geo";
 import * as React from "react";
 import { styled } from "styled-components";
 import { constellationFigures, type SkyPoint, type Star } from "../Data/Catalog.ts";
@@ -8,6 +8,7 @@ import {
     getConstellationShape,
     getConstellationStars,
     getStarsNear,
+    makeFigureProjection,
 } from "../Map/ConstellationGeometry.ts";
 import { starColor } from "../Map/SkyRenderer.ts";
 import type { BaseProps } from "../Types/BaseTypes.ts";
@@ -43,7 +44,7 @@ type ConstellationFigureProps = {
 
 /** The size of the drawing in SVG units; the SVG scales to its box. */
 const size = 600;
-const padding = 36;
+const padding = 20;
 
 /** The radius of a star dot from its magnitude. */
 const starRadius = (mag: number) => Math.max(0.9, 6.2 - mag * 0.95);
@@ -66,8 +67,8 @@ const findStar = (stars: Star[], point: SkyPoint) => {
 };
 
 /**
- * Draws one constellation on its own: the figure, the boundaries and the stars, centered and scaled to fill
- * the box, turned and mirrored as asked.
+ * Draws one constellation on its own: the figure, the boundaries and the stars, centered and scaled to fit
+ * the box at any angle, turned and mirrored as asked.
  */
 let ConstellationFigure = ({
     className,
@@ -96,24 +97,10 @@ let ConstellationFigure = ({
         return result;
     }, [id, field]);
 
-    const projection = React.useMemo(() => {
-        if (!shape) {
-            return null;
-        }
-        const outline = { type: "MultiLineString" as const, coordinates: getConstellationOutline(id) };
-        return geoStereographic()
-            .rotate([-shape.center[0], -shape.center[1]])
-            .reflectX(!options.mirror)
-            .angle(options.rotation)
-            .clipAngle(100)
-            .fitExtent(
-                [
-                    [padding, padding],
-                    [size - padding, size - padding],
-                ],
-                outline
-            );
-    }, [id, shape, options.mirror, options.rotation]);
+    const projection = React.useMemo(
+        () => makeFigureProjection(id, { size, padding, rotation: options.rotation, mirror: options.mirror }),
+        [id, options.mirror, options.rotation]
+    );
 
     if (!shape || !projection) {
         return null;
