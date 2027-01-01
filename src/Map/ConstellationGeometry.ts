@@ -2,7 +2,7 @@
  * The shape of a constellation on the sphere: its center, extent and area from the IAU boundaries, and its
  * stars. Used by the constellation view and the constellation sets.
  */
-import { geoArea, geoCentroid, geoDistance } from "d3-geo";
+import { geoArea, geoCentroid, geoDistance, geoPath, geoStereographic } from "d3-geo";
 import { getConstellationAt } from "../Astronomy/Sky.ts";
 import { constellationBoundaries, type SkyPoint, type Star, starCatalog } from "../Data/Catalog.ts";
 
@@ -111,6 +111,51 @@ const getConstellationStars = (id: string): Star[] => {
     return stars;
 };
 
+/** The placing of a constellation figure in its square box. */
+type FigurePlacement = {
+    /** The side of the box. */
+    size: number;
+    /** The space to leave free at the edges of the box. */
+    padding: number;
+    /** The turn of the figure in degrees, clockwise. */
+    rotation: number;
+    /** Draws the figure as on a celestial globe (east to the right) instead of as in the sky. */
+    mirror: boolean;
+};
+
+/**
+ * Makes the projection to draw one constellation centered in a square box, or null for an unknown abbreviation.
+ * The circle around the boundaries is fitted to the box instead of the boundaries themselves, so the scale and
+ * the center stay the same and nothing is cut off when the figure is turned.
+ */
+const makeFigureProjection = (id: string, { size, padding, rotation, mirror }: FigurePlacement) => {
+    const shape = getConstellationShape(id);
+    if (!shape) {
+        return null;
+    }
+    const outline = getConstellationOutline(id);
+    const projection = geoStereographic()
+        .rotate([-shape.center[0], -shape.center[1]])
+        .reflectX(!mirror)
+        .clipAngle(100)
+        .translate([0, 0]);
+
+    // The center and the radius of the circle, measured before the turn.
+    const [[x0, y0], [x1, y1]] = geoPath(projection).bounds({ type: "MultiLineString", coordinates: outline });
+    const middle: [number, number] = [(x0 + x1) / 2, (y0 + y1) / 2];
+    const pivot = projection.invert?.(middle) ?? shape.center;
+    const radius = Math.max(
+        ...outline.flat().map(point => {
+            const [x, y] = projection(point) ?? middle;
+            return Math.hypot(x - middle[0], y - middle[1]);
+        })
+    );
+
+    projection.scale((projection.scale() * (size / 2 - padding)) / radius).angle(rotation);
+    const [x, y] = projection(pivot) ?? [0, 0];
+    return projection.translate([size / 2 - x, size / 2 - y]);
+};
+
 /**
  * Gets a value indicating whether any part of a constellation rises above the horizon at the latitude.
  * @param id The constellation abbreviation.
@@ -131,4 +176,5 @@ export {
     getConstellationStars,
     getStarsNear,
     isConstellationVisibleAt,
+    makeFigureProjection,
 };
